@@ -1,5 +1,7 @@
 # AppFunctions Playground
 
+[中文说明](README.zh-CN.md)
+
 A tutorial-first Android demo that shows how a regular app can expose local capabilities through Android AppFunctions, making the app behave like an on-device MCP-style tool provider for agents.
 
 > AppFunctions is experimental. This project focuses on developer integration, KDoc metadata, local registration, and ADB verification. Full Gemini end-to-end access may depend on private preview availability and supported devices.
