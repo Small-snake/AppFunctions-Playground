@@ -42,3 +42,30 @@ class InMemoryReminderRepository : ReminderRepository {
         }
     }
 }
+
+class RoomReminderRepository(
+    private val dao: ReminderDao
+) : ReminderRepository {
+    override suspend fun createReminder(
+        title: String,
+        dueAtMillis: Long?,
+        location: String?,
+        nowMillis: Long
+    ): ReminderEntity {
+        val draft = ReminderEntity(
+            title = title.trim(),
+            dueAtMillis = dueAtMillis,
+            location = location?.trim()?.takeIf { it.isNotBlank() },
+            isCompleted = false,
+            createdAtMillis = nowMillis
+        )
+        val id = dao.insert(draft)
+        return draft.copy(id = id)
+    }
+
+    override suspend fun listReminders(): List<ReminderEntity> = dao.listAll()
+
+    override suspend fun listUpcoming(nowMillis: Long): List<ReminderEntity> {
+        return dao.listUpcoming(nowMillis)
+    }
+}

@@ -46,3 +46,30 @@ class InMemoryNoteRepository : NoteRepository {
 
     override suspend fun listNotes(): List<NoteEntity> = notes.toList()
 }
+
+class RoomNoteRepository(
+    private val dao: NoteDao
+) : NoteRepository {
+    override suspend fun createNote(
+        title: String,
+        content: String,
+        tags: List<String>,
+        nowMillis: Long
+    ): NoteEntity {
+        val draft = NoteEntity(
+            title = title.trim(),
+            content = content.trim(),
+            tags = tags.joinToString(",") { it.trim() },
+            createdAtMillis = nowMillis,
+            updatedAtMillis = nowMillis
+        )
+        val id = dao.insert(draft)
+        return draft.copy(id = id)
+    }
+
+    override suspend fun searchNotes(query: String): List<NoteEntity> {
+        return if (query.isBlank()) dao.listAll() else dao.search(query.trim())
+    }
+
+    override suspend fun listNotes(): List<NoteEntity> = dao.listAll()
+}
